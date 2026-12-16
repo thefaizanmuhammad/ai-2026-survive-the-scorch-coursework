@@ -120,8 +120,8 @@ class KNNClassifier:
         k-NN is a lazy learner: training only stores the examples. Keep them
         in their original order: training example i is data[i], labels[i].
         """
-        "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        self.data = [row[:] for row in data]
+        self.labels = labels[:]
 
     def neighbours(self, datum):
         """
@@ -130,8 +130,9 @@ class KNNClassifier:
         are at the same distance, the one with the smaller index comes first.
         You may assume that 1 <= k <= the number of training examples.
         """
-        "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        ranked = sorted((self.distance(datum, row), i)
+                        for i, row in enumerate(self.data))
+        return [i for _, i in ranked[:self.k]]
 
     def classify(self, datum):
         """
@@ -140,8 +141,9 @@ class KNNClassifier:
         nearest neighbour is closest, i.e. the tied label that appears FIRST
         in the list returned by neighbours.
         """
-        "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        nearest_labels = [self.labels[i] for i in self.neighbours(datum)]
+        votes = {label: nearest_labels.count(label) for label in nearest_labels}
+        return max(votes, key=lambda label: (votes[label], -nearest_labels.index(label)))
 
     def classifyAll(self, data):
         return [self.classify(d) for d in data]
