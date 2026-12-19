@@ -59,6 +59,9 @@ ai-2026-survive-the-scorch-coursework/
 ├── data.py
 ├── display.py
 ├── examples.py
+├── report_experiments.py
+├── build_report.py
+├── report.pdf
 ├── util.py
 ├── .gitignore
 └── README.md
@@ -70,7 +73,7 @@ ai-2026-survive-the-scorch-coursework/
 
 - Python 3
 - Git
-- No external Python dependencies
+- No external Python dependencies for the classifiers (`build_report.py` uses ReportLab to produce the PDF)
 
 ### Clone the Repository
 
@@ -109,10 +112,10 @@ On Windows, use `py` instead of `python` if necessary.
 - [x] Hasan's Q2 K-Nearest Neighbours (worked examples and reference checks pass)
 - [x] Faizan's Q3 Naive Bayes training (worked examples pass)
 - [x] Faizan's Q4 Naive Bayes classification (worked examples pass)
-- [ ] Validation and hyperparameter tuning
-- [ ] Final testing
-- [ ] Experimental analysis
-- [ ] Project report
+- [x] Validation and hyperparameter tuning
+- [x] Final testing of the selected models
+- [x] Experimental analysis
+- [x] Three-page project report
 
 ## Task Division
 
@@ -122,7 +125,7 @@ On Windows, use `py` instead of `python` if necessary.
 | Faizan Muhammad | Q3: Bernoulli Naive Bayes training; Q4: Bernoulli Naive Bayes classification | 12 |
 | Both members | Experimental analysis, results review, and the 2–4 page report | 5 |
 
-Hasan's Q1–Q2 code and Faizan's Q3–Q4 code are integrated in `classifiers.py`. All worked examples pass, and the validation reference results match the project brief. Final model selection, testing, and the report remain to be done.
+Hasan's Q1–Q2 code and Faizan's Q3–Q4 code are integrated in `classifiers.py`. All worked examples pass, and the validation reference results match the project brief. The report includes validation-based model selection, final test results, decision maps, and analysis.
 
 ## Project Constraints
 
