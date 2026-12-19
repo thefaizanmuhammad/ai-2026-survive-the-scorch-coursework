@@ -57,14 +57,24 @@ def euclideanDistance(a, b):
     Q1: the straight-line distance between two examples (lists of numbers
     of the same length): sqrt((a1 - b1)^2 + (a2 - b2)^2 + ...).
     """
-    return math.sqrt(sum((x - y) ** 2 for x, y in zip(a, b)))
+    dist = 0.00
+
+    for an, bn in zip(a, b):
+        dist += ((an - bn) ** 2)
+
+    return math.sqrt(dist)
 
 
 def manhattanDistance(a, b):
     """
     Q1: the sum of the absolute differences: |a1 - b1| + |a2 - b2| + ...
     """
-    return sum(abs(x - y) for x, y in zip(a, b))
+    dist = 0.00
+
+    for an, bn in zip(a, b):
+        dist += abs(an - bn)
+
+    return dist
 
 
 class MinMaxScaler:
@@ -88,8 +98,24 @@ class MinMaxScaler:
         self.mins and self.maxs (two lists, one number per feature).
         Returns self, so that you can write MinMaxScaler().fit(data).
         """
-        self.mins = [min(column) for column in zip(*data)]
-        self.maxs = [max(column) for column in zip(*data)]
+        colSize = len(data[0])
+
+        self.mins = []
+        self.maxs = []
+
+        for col in range(colSize):
+            colMin = data[0][col]
+            colMax = data[0][col]
+
+            for row in data:
+                if row[col] < colMin:
+                    colMin = row[col]
+                if row[col] > colMax:
+                    colMax = row[col]
+
+            self.mins.append(colMin)
+            self.maxs.append(colMax)
+
         return self
 
     def transform(self, data):
@@ -97,9 +123,28 @@ class MinMaxScaler:
         Returns a NEW list of scaled examples (lists of floats). The data
         passed in must not change.
         """
-        return [[(value - low) / (high - low) if high != low else 0.0
-                 for value, low, high in zip(row, self.mins, self.maxs)]
-                for row in data]
+        scaledList = []
+
+        for row in data:
+            newRow = []
+            colSize = len(row)
+
+            for col in range(colSize):
+                x = row[col]
+                colMin = self.mins[col]
+                colMax = self.maxs[col]
+
+                diff = (colMax - colMin)
+
+                if diff == 0:
+                    newRow.append(0.0)
+                else:
+                    newX = (x - colMin) / diff
+                    newRow.append(newX)
+
+            scaledList.append(newRow)
+
+        return scaledList
 
 
 # ----------------------------------------------------------------------
@@ -120,8 +165,8 @@ class KNNClassifier:
         k-NN is a lazy learner: training only stores the examples. Keep them
         in their original order: training example i is data[i], labels[i].
         """
-        self.data = [row[:] for row in data]
-        self.labels = labels[:]
+        self.data = data
+        self.labels = labels
 
     def neighbours(self, datum):
         """
@@ -130,9 +175,25 @@ class KNNClassifier:
         are at the same distance, the one with the smaller index comes first.
         You may assume that 1 <= k <= the number of training examples.
         """
-        ranked = sorted((self.distance(datum, row), i)
-                        for i, row in enumerate(self.data))
-        return [i for _, i in ranked[:self.k]]
+        dataSize = len(self.data)
+
+        if dataSize <= 0 or self.k <= 0:
+            return None
+
+        distList = []
+        kNeighbours = []
+
+        for i in range(dataSize):
+            newDist = self.distance(self.data[i], datum)
+            distList.append((newDist, i))
+
+        distList.sort()
+
+        for i in range(self.k):
+            kNeighbours.append(distList[i][1])
+
+        return kNeighbours
+
 
     def classify(self, datum):
         """
@@ -141,9 +202,29 @@ class KNNClassifier:
         nearest neighbour is closest, i.e. the tied label that appears FIRST
         in the list returned by neighbours.
         """
-        nearest_labels = [self.labels[i] for i in self.neighbours(datum)]
-        votes = {label: nearest_labels.count(label) for label in nearest_labels}
-        return max(votes, key=lambda label: (votes[label], -nearest_labels.index(label)))
+        kNeighbours = self.neighbours(datum)
+
+        if kNeighbours is None:
+            return None
+
+        labelCount = {}
+        bestLabel = None
+        bestCount = -1
+
+        for idx in kNeighbours:
+            label = self.labels[idx]
+
+            if label in labelCount:
+                labelCount[label] += 1
+            else:
+                labelCount[label] = 1
+
+        for label in labelCount:
+            if labelCount[label] > bestCount:
+                bestCount = labelCount[label]
+                bestLabel = label
+
+        return bestLabel
 
     def classifyAll(self, data):
         return [self.classify(d) for d in data]
@@ -177,16 +258,24 @@ class NaiveBayesClassifier:
         Count DOCUMENTS, not occurrences: a token that occurs three times in
         one document counts once for that document.
         """
-        "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        self.labels = sorted(set(labels))
+        self.vocabulary = set()
+        self.document_counts = {label: 0 for label in self.labels}
+        self.token_counts = {label: {} for label in self.labels}
+        for document, label in zip(documents, labels):
+            self.document_counts[label] += 1
+            for token in set(document):
+                self.vocabulary.add(token)
+                counts = self.token_counts[label]
+                counts[token] = counts.get(token, 0) + 1
+        self.total_documents = len(documents)
 
     def prior(self, label):
         """
         Q3: P(label) = (number of training documents with this label)
                        / (number of training documents)
         """
-        "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        return self.document_counts[label] / self.total_documents
 
     def likelihood(self, token, label):
         """
@@ -205,8 +294,8 @@ class NaiveBayesClassifier:
         (count + 1) / (emails in class + 2) of the lecture).
         You only need to handle tokens that are in the vocabulary.
         """
-        "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        return ((self.token_counts[label].get(token, 0) + self.smoothing)
+                / (self.document_counts[label] + 2 * self.smoothing))
 
     # Q4 ---------------------------------------------------------------
     def logJointProbabilities(self, document):
@@ -225,16 +314,23 @@ class NaiveBayesClassifier:
         |vocabulary| probabilities is 0.0 in floating point for a large
         vocabulary (underflow).
         """
-        "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        present = set(document) & self.vocabulary
+        scores = {}
+        for label in self.labels:
+            score = math.log(self.prior(label))
+            for token in self.vocabulary:
+                probability = self.likelihood(token, label)
+                score += math.log(probability if token in present else 1 - probability)
+            scores[label] = score
+        return scores
 
     def classify(self, document):
         """
         Q4: the label with the highest log joint probability (ties: the first
         of them in self.labels).
         """
-        "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        scores = self.logJointProbabilities(document)
+        return max(self.labels, key=lambda label: scores[label])
 
     def posteriors(self, document):
         """
@@ -242,8 +338,9 @@ class NaiveBayesClassifier:
         Compute them from the log joint probabilities without underflow:
         util.logSumExp will help.
         """
-        "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        scores = self.logJointProbabilities(document)
+        normalizer = util.logSumExp(list(scores.values()))
+        return {label: math.exp(score - normalizer) for label, score in scores.items()}
 
     def classifyAll(self, documents):
         return [self.classify(d) for d in documents]

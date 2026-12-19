@@ -105,21 +105,24 @@ On Windows, use `py` instead of `python` if necessary.
 - [x] Repository initialization
 - [x] Original starter code uploaded
 - [x] Baseline execution verified
-- [ ] Distance metrics
-- [ ] Min-Max feature scaling
-- [ ] K-Nearest Neighbours
-- [ ] Naive Bayes training
-- [ ] Naive Bayes classification
+- [x] Hasan's Q1 distance metrics and Min-Max feature scaling (worked examples and reference checks pass)
+- [x] Hasan's Q2 K-Nearest Neighbours (worked examples and reference checks pass)
+- [x] Faizan's Q3 Naive Bayes training (worked examples pass)
+- [x] Faizan's Q4 Naive Bayes classification (worked examples pass)
 - [ ] Validation and hyperparameter tuning
 - [ ] Final testing
 - [ ] Experimental analysis
 - [ ] Project report
 
-## Collaboration
+## Task Division
 
-Task distribution will be finalized jointly by both team members before implementation begins.
+| Team member | Assigned work | Marks |
+| --- | --- | ---: |
+| Hasan Noman | Q1: distance metrics and Min-Max scaling; Q2: K-Nearest Neighbours | 13 |
+| Faizan Muhammad | Q3: Bernoulli Naive Bayes training; Q4: Bernoulli Naive Bayes classification | 12 |
+| Both members | Experimental analysis, results review, and the 2–4 page report | 5 |
 
-Development will follow a branch-based Git workflow with meaningful commits and review before merging changes into the main branch.
+Hasan's Q1–Q2 code and Faizan's Q3–Q4 code are integrated in `classifiers.py`. All worked examples pass, and the validation reference results match the project brief. Final model selection, testing, and the report remain to be done.
 
 ## Project Constraints
 
@@ -139,6 +142,8 @@ Required submission files:
 
 - `classifiers.py`
 - `report.pdf` (2–4 pages)
+
+Submit them together as `16_project1.zip`, following the filename specified in the project brief.
 
 ## Acknowledgements
 
