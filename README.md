@@ -93,6 +93,15 @@ Expected baseline results:
 | Training Accuracy | 43.1% |
 | Validation Accuracy | 46.7% |
 
+### Compare classifiers on the validation set
+
+```bash
+python classify.py -c knn -d scorch_map --sweep 1,3,5,9,25
+python classify.py -c nb -d transmissions --smoothing 1 --top-words 10
+```
+
+The first command compares five neighbourhood sizes on the same map. The second shows which words distinguish the transmission classes. Neither command evaluates the test split. See the [project report](report.pdf) for model selection and final results.
+
 ### Run Worked Examples
 
 ```bash
